@@ -1,0 +1,267 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile isolated to the authenticated user.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "email": { "type": "string", "format": "email", "minLength": 5, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 0, "maxLength": 30 },
+        "activeBusinessId": { "type": "string", "minLength": 0, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "email", "createdAt", "updatedAt"]
+    },
+    "Business": {
+      "title": "Business",
+      "description": "Multi-tenant business workspace entity.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "industry": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "registrationNumber": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "vatNumber": { "type": "string", "minLength": 0, "maxLength": 20 },
+        "vatRegistered": { "type": "boolean" },
+        "email": { "type": "string", "format": "email", "minLength": 5, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 0, "maxLength": 30 },
+        "address": { "type": "string", "minLength": 0, "maxLength": 250 },
+        "city": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "province": { "type": "string", "minLength": 0, "maxLength": 60 },
+        "currency": { "type": "string", "enum": ["ZAR"] },
+        "subscriptionTier": { "type": "string", "enum": ["free_trial", "starter", "growth"] },
+        "subscriptionStatus": { "type": "string", "enum": ["trial", "active", "past_due", "cancelled"] },
+        "billingInterval": { "type": "string", "enum": ["monthly", "annual"] },
+        "trialEndsAt": { "type": "string", "format": "date-time" },
+        "currentPeriodEnd": { "type": "string", "format": "date-time" },
+        "cancelAtPeriodEnd": { "type": "boolean" },
+        "paystackCustomerCode": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "paystackSubscriptionCode": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "businessId", "ownerId", "name", "industry", "vatRegistered",
+        "email", "currency", "subscriptionTier", "subscriptionStatus",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "BusinessMember": {
+      "title": "BusinessMember",
+      "description": "Authorised member record within a business workspace.",
+      "type": "object",
+      "properties": {
+        "memberId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "businessId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["owner", "manager", "staff"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["memberId", "businessId", "userId", "role", "createdAt", "updatedAt"]
+    },
+    "BillingHistoryRecord": {
+      "title": "BillingHistoryRecord",
+      "description": "Server-managed subscription payment receipt read-only for the business owner.",
+      "type": "object",
+      "properties": {
+        "paymentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "businessId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reference": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "tier": { "type": "string", "enum": ["free_trial", "starter", "growth"] },
+        "billingInterval": { "type": "string", "enum": ["monthly", "annual"] },
+        "amountZar": { "type": "number" },
+        "currency": { "type": "string", "enum": ["ZAR"] },
+        "status": { "type": "string", "enum": ["paid", "pending", "failed", "refunded"] },
+        "paidAt": { "type": "string", "format": "date-time" },
+        "periodStart": { "type": "string", "format": "date-time" },
+        "periodEnd": { "type": "string", "format": "date-time" },
+        "invoiceUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["paymentId", "businessId", "reference", "tier", "billingInterval", "amountZar", "currency", "status", "createdAt"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Business customer scoped strictly by businessId.",
+      "type": "object",
+      "properties": {
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "businessId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "contactPerson": { "type": "string", "minLength": 0, "maxLength": 100 },
+        "email": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 0, "maxLength": 30 },
+        "vatNumber": { "type": "string", "minLength": 0, "maxLength": 20 },
+        "address": { "type": "string", "minLength": 0, "maxLength": 250 },
+        "city": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "province": { "type": "string", "minLength": 0, "maxLength": 60 },
+        "status": { "type": "string", "enum": ["active", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerId", "businessId", "createdBy", "name", "status", "createdAt", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Product or service item scoped strictly by businessId.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "businessId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "sku": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "type": { "type": "string", "enum": ["service", "product"] },
+        "unit": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "unitPriceZar": { "type": "number" },
+        "vatRate": { "type": "number" },
+        "description": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "status": { "type": "string", "enum": ["active", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "businessId", "createdBy", "name", "type", "unit", "unitPriceZar", "vatRate", "status", "createdAt", "updatedAt"]
+    },
+    "Quotation": {
+      "title": "Quotation",
+      "description": "Client quotation in ZAR scoped strictly by businessId.",
+      "type": "object",
+      "properties": {
+        "quotationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "businessId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "quoteNumber": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "issueDate": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "validUntil": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "items": { "type": "array" },
+        "subtotalZar": { "type": "number" },
+        "vatTotalZar": { "type": "number" },
+        "totalZar": { "type": "number" },
+        "notes": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "status": { "type": "string", "enum": ["draft", "sent", "accepted", "declined", "converted"] },
+        "convertedInvoiceId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "quotationId", "businessId", "createdBy", "quoteNumber", "customerId",
+        "customerName", "issueDate", "validUntil", "items", "subtotalZar",
+        "vatTotalZar", "totalZar", "status", "createdAt", "updatedAt"
+      ]
+    },
+    "Invoice": {
+      "title": "Invoice",
+      "description": "Tax invoice in ZAR scoped strictly by businessId.",
+      "type": "object",
+      "properties": {
+        "invoiceId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "businessId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "invoiceNumber": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "issueDate": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "dueDate": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "items": { "type": "array" },
+        "subtotalZar": { "type": "number" },
+        "vatTotalZar": { "type": "number" },
+        "totalZar": { "type": "number" },
+        "amountPaidZar": { "type": "number" },
+        "notes": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "status": { "type": "string", "enum": ["draft", "sent", "paid", "overdue", "cancelled"] },
+        "sourceQuotationId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "invoiceId", "businessId", "createdBy", "invoiceNumber", "customerId",
+        "customerName", "issueDate", "dueDate", "items", "subtotalZar",
+        "vatTotalZar", "totalZar", "amountPaidZar", "status", "createdAt", "updatedAt"
+      ]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Business operating expense in ZAR scoped strictly by businessId.",
+      "type": "object",
+      "properties": {
+        "expenseId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "businessId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "expenseDate": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "reference": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "supplier": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Operations",
+            "Stock & Materials",
+            "Transport & Fuel",
+            "Rent & Utilities",
+            "Software & Telecoms",
+            "Marketing",
+            "Professional Fees",
+            "Other"
+          ]
+        },
+        "amountZar": { "type": "number" },
+        "vatIncluded": { "type": "boolean" },
+        "vatAmountZar": { "type": "number" },
+        "notes": { "type": "string", "minLength": 0, "maxLength": 400 },
+        "status": { "type": "string", "enum": ["recorded", "reimbursed", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "expenseId", "businessId", "createdBy", "expenseDate", "reference",
+        "supplier", "category", "amountZar", "vatIncluded", "vatAmountZar",
+        "status", "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account metadata strictly restricted to the owning user."
+    },
+    "/businesses/{businessId}": {
+      "schema": { "$ref": "#/entities/Business" },
+      "description": "Multi-tenant business workspaces."
+    },
+    "/businesses/{businessId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/BusinessMember" },
+      "description": "Authorised workspace members."
+    },
+    "/businesses/{businessId}/billingHistory/{paymentId}": {
+      "schema": { "$ref": "#/entities/BillingHistoryRecord" },
+      "description": "Subscription payment history read-only for the business owner; all client writes blocked."
+    },
+    "/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/Customer" },
+      "description": "Customer records isolated by businessId."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Products and services catalogue isolated by businessId."
+    },
+    "/quotations/{quotationId}": {
+      "schema": { "$ref": "#/entities/Quotation" },
+      "description": "Client quotations isolated by businessId."
+    },
+    "/invoices/{invoiceId}": {
+      "schema": { "$ref": "#/entities/Invoice" },
+      "description": "Invoices isolated by businessId."
+    },
+    "/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/Expense" },
+      "description": "Business expenses isolated by businessId."
+    }
+  }
+}

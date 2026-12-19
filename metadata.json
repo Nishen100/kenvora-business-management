@@ -1,0 +1,6 @@
+{
+  "name": "Kenvora",
+  "description": "Kenvora — Your business. Your control. Multi-business management platform for businesses across all industries.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
