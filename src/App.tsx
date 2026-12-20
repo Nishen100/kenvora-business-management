@@ -9,6 +9,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { ExpensesPage } from './components/ExpensesPage';
 import { InvoicesPage } from './components/InvoicesPage';
 import { LandingPage } from './components/LandingPage';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import { ProductsPage } from './components/ProductsPage';
 import { QuotationsPage } from './components/QuotationsPage';
 import { ReportsPage } from './components/ReportsPage';
@@ -201,6 +202,7 @@ export default function App() {
     <ErrorBoundary>
       <AuthProvider>
         <KenvoraRouter />
+        <OfflineIndicator />
       </AuthProvider>
     </ErrorBoundary>
   );

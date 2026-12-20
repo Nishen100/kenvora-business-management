@@ -19,6 +19,7 @@ import {
 import { formatFirebaseAuthError, useAuth } from '../context/AuthContext';
 import type { AppRoute } from '../types/kenvora';
 import { BrandMark } from './BrandMark';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface AppShellProps {
   currentRoute: AppRoute;
@@ -257,6 +258,7 @@ export function AppShell({
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
+            <PWAInstallButton />
             <button
               type="button"
               onClick={() => handleNavigate('/setup')}

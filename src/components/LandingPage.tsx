@@ -12,6 +12,7 @@ import {
   type BillingInterval,
 } from '../types/kenvora';
 import { BrandMark } from './BrandMark';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface LandingPageProps {
   onNavigate: (route: AppRoute) => void;
@@ -103,7 +104,8 @@ export function LandingPage({ onNavigate, isAuthenticated }: LandingPageProps) {
             </a>
           </nav>
 
-          <div className="flex items-center shrink-0">
+          <div className="flex items-center gap-2.5 shrink-0">
+            <PWAInstallButton />
             <button
               type="button"
               onClick={() => onNavigate(isAuthenticated ? '/dashboard' : '/register')}
